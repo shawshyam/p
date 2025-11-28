@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS Styling --- */
+        :root {
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff8fa3;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* Main body overflow hidden */
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        body::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, transparent 20%, #ff9a9e 20%, #ff9a9e 80%, transparent 80%, transparent),
+                        radial-gradient(circle, transparent 20%, #fad0c4 20%, #fad0c4 80%, transparent 80%, transparent) 50px 50px;
+            background-size: 100px 100px; opacity: 0.1;
+            animation: moveBackground 20s linear infinite; z-index: -1;
+        }
+        @keyframes moveBackground { 0% { transform: translate(0, 0); } 100% { transform: translate(50px, 50px); } }
+
+        /* GLASS CONTAINER STYLES */
+        .glass-container {
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-radius: 30px; padding: 40px 30px;
+            box-shadow: 0 8px 32px 0 rgba(255, 77, 109, 0.2); border: 2px solid var(--glass-border);
+            text-align: center; width: 85%; max-width: 380px; z-index: 10;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55); position: absolute;
+            max-height: 90vh; /* Set maximum height for mobile view */
+        }
+
+        /* LETTER SCREEN SPECIFIC STYLES FOR SCROLLING */
+        #letter-screen { 
+            background: rgba(255, 255, 255, 0.85); border: 3px solid var(--primary-color); 
+            /* YEH DO LINES SCROLLING KE LIYE ZAROORI HAIN */
+            overflow-y: auto; /* Enable vertical scrollbar */
+            height: 90vh; /* Ensure it takes full available height */
+        }
+
+        #letter-screen p { 
+            font-family: 'Great Vibes', cursive; font-size: 1.8rem; color: var(--primary-color); font-weight: normal; 
+            min-height: 400px; /* Ensure content is long enough to test scroll */
+        }
+
+        /* Baaki sab styles same hain... */
+
+        .cute-sticker { width: 100px; height: auto; margin-bottom: 15px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); animation: pulse 2s infinite ease-in-out; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        h1 { color: var(--primary-color); font-family: 'Great Vibes', cursive; font-size: 3rem; margin-bottom: 15px; text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5); }
+        p { color: #444; margin-bottom: 25px; font-size: 1.1rem; line-height: 1.6; font-weight: 600; }
+        .input-group { position: relative; margin-bottom: 25px; }
+        input[type="text"] {
+            width: 100%; padding: 15px; border-radius: 50px; border: 2px solid rgba(255, 255, 255, 0.5);
+            outline: none; text-align: center; font-size: 1.2rem; background: rgba(255, 255, 255, 0.8);
+            color: var(--primary-color); font-weight: bold; font-family: 'Montserrat', sans-serif; transition: all 0.3s ease;
+        }
+        input[type="text"]:focus { border-color: var(--primary-color); box-shadow: 0 0 15px rgba(255, 77, 109, 0.3); transform: scale(1.02); }
+
+        button {
+            padding: 15px 40px; border-radius: 50px; border: none;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white; font-size: 1.1rem; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+        button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255, 77, 109, 0.6); }
+        button:active { transform: scale(0.95); }
+
+        #error-msg { color: #d32f2f; background-color: rgba(255, 205, 210, 0.7); padding: 10px; border-radius: 15px; font-size: 0.9rem; margin-top: 15px; display: none; font-weight: 600; }
+
+        .hidden-off-screen-left { opacity: 0; transform: translateX(-150vw) scale(0.8) !important; pointer-events: none; }
+        .hidden-off-screen-right { opacity: 0; transform: translateX(150vw) scale(0.8) !important; pointer-events: none; }
+
+        .heart { position: absolute; bottom: -10vh; font-size: 30px; opacity: 0.7; animation: floatUp linear forwards; z-index: 1; filter: blur(1px); }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; } 10% { opacity: 0.8; } 100% { transform: translateY(-120vh) rotate(360deg) scale(1.2); opacity: 0; } }
+        .shake { animation: shake 0.5s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="glass-container" id="login-screen">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExajJ4Ynd4ZWswZTM0M3k0bnd4YjN4YjN4YjN4YjN4YjN4YjN4eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/MDJ9IbxxvDUQM/giphy.gif" alt="Cute Cat" class="cute-sticker">
+        
+        <h1>Hey Gorgeous ❤️</h1>
+        <p>Mere paas aapke liye kuch special hai. <br>Access karne ke liye woh "Secret Word" dalo.</p>
+        
+        <div class="input-group">
+            <input type="text" id="passwordInput" placeholder="Secret Word..." autocomplete="off">
+        </div>
+        
+        <button onclick="checkPassword()">Open My Heart 💖</button>
+        <p id="error-msg">Oops! Galat password. Hint: aap mare se jab bohut gussa  karte hai us time aap kya karte hai ? 😉</p>
+    </div>
+
+    <div class="glass-container hidden-off-screen-right" id="letter-screen">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2R4Ynd4ZWswZTM0M3k0bnd4YjN4YjN4YjN4YjN4YjN4YjN4eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/R6gZ1Ul7d3Wj4r0Q5D/giphy.gif" alt="Love" class="cute-sticker" style="width: 80px;">
+        <h1>My Dearest Love,</h1>
+        <p>
+                     please aap mare baato se burra mat manna isme jo likha huya hai sayad aapko bura lag jaye or aap
+                     gusse hoke kuch galt mat karna ... <br>
+
+                     mujhe pta hai aapko love pasand nhi hai but mujhe a baat bolne me bohut dar lag rha kyuki mai aapse
+                     bichdna nhi chahta hu kabhi v
+
+                     ak jiban sathi chonne ka adikar khud ko hoti hai , es duniya mai aise bohut log hai to pyar sirf
+                     timepass karne ke liye he karte hai . but sab log same nhi hote
+
+                     <!-- ....  -->
+                     ---
+
+                    
+                     “Mujhe nahi pata ki main apne dil ki baat aap tak sahi tarah pohcha paunga ya nahi… par ek baat
+                     zaroor jaanta hoon: aapke liye jo mehsoos karta hoon, woh sirf ek chhoti si pasand ya attraction
+                     nahi hai. Woh ek aisi feeling hai jo dil ke andar bahut ghutan mahsus ho rha tha.
+ 
+                     Main jaanta hoon apke past me dard tha, dhokha tha, aur is wajah se aapki soch bilkul sahi
+                     hai ki love sirf time pass hota hai. aapne jaisa feel kiya, usme aapki koi galti nahi. 
+                     Dard insaan ko badal deta hai. Aur main aapki is dard ka poora respect karta hoon… kyunki main chahta
+                     hoon ki aap apne life me safe, valued aur respected feel karo.
+
+                     Lekin ek baat aapko dil se kehni hai… main aapki life me koi aisa ladka ban kar nahi aaya jo
+                     temporary feelings lekar aaye, jiske words me sachchai na ho, jo aapko kuch time ke baad ignore kar
+                     de. Main un logon jaisa nahi hoon jinhone aapko rulaaya, dhoka diya ya pyaar ko aapke liye
+                     meaningless bana diya.
+
+                     Main aapke saath koi mahengi gift, diamond ring, ya dikhawa karne wale promises nahi karta. 
+
+                     Main aapko ek hi cheez ka wada kar sakta hoon—
+                     mai aapki bade dreams sayad pura na karun but har ak dream pura karne ki kausis karunga or ak baat pakka wada kar sakta hu ki mai aapki ankho me kabhi mare bajhe se aansu aane nhi dounga..
+                     “Main aapke zindagi me sukoon aur respect laane ki poori koshish karunga.”
+
+                     Main aapko apni girlfriend banana nahi chahta… girlfriend ka rishta temporary hota hai, log aate
+                     jaate rehte hain. Main aapki apni wife banana chahta hoon. Ek aisa rishta jisme sirf pyaar nahi,
+                     par responsibility, respect aur lifetime companionship ho. Main aapke saath sirf aaj nahi, balki
+                     har kal jeena chahta hoon. aapke saath har khushi, har problem, har struggle aur har achievement
+                     share karna chahta hoon. Main tumhara saath chhodne wale logo me nahi, aapke saath khade rehne
+                     wale logo me rehna chahta hoon.
+
+                     aap apne ghar walon ki happiness ki baat karti ho, aur main aapki is baat ka pura respect karta
+                     hoon. Mujhe sirf itni si umeed hai ki tum ek baar apne dil ko bhi puchogi ki kya woh ek aise insaan
+                     ko chahne se dar raha hai jo aapki zindagi ko sach me behtar bana sakta hai. Main aapki faisla
+                     hamesha respect karunga… par bas ek baar aap mere baare me woh nazar se soch kar dekho jo aapne
+                     kabhi kisi ke liye rakhne se dar gaye the.”
+
+                     “Main aapko kabhi pressure nahi daloonga… main bas tumhe itna dikhana chahta hoon ki sab ladke same
+                     nahi hote. Kuch pyaar karte waqt yeh nahi dekhte ki woh mil payega ya nahi… woh bas iss umeed se
+                     pyaar karte hain ki ek din woh insaan unka asli pyaar samajh paayega. Aur main unme se ek hoon.”
+
+                     aap meri life ki woh insaan ho jise main sirf pasand nahi karta… balki jisko dekh kar mujhe lagta
+                     hai ki mere future ka sukoon tumhari muskurahat me chhupa hua hai.”
+
+
+                     dakhiye puja ji life bohhut chhoti hoti hai kisi ko nhi pta kab kisiko duniye se jana hai , mai aapko kabhi force nhi karunga ki aap love kariye mujhse, kyuki aapko v ak life patner chonne ka pura hak hai 
+                     
+                     or ak baat pta hai aapko mai shree krishna bhgwan ko manta hu us din v maine ak wish maga tha.
+              
+                     but mujhe to nhi pta ki wo sach hai kya jhut or kya pta koye co-encident v ho sakta hai
+
+                     mai force nhi karunga bas ak request hai ki aap dil se sochiye ga. agar kuch galt bol diya hu jisse aapko dil ko desh pochucha hoga , to mai dil se mafi chahta hu ..
+
+                     <br>but <br>
+
+                     <br><br>
+                     aap  meri life ka sabse best part ho. I Love You! ❤️
+
+
+              </p>
+        
+    </div>
+
+    <script>
+        let heartInterval;
+        let scrollInterval;
+        let isScrollingManual = false;
+
+        // Hearts Logic (Same as before)
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            const emojis = ['❤️', '💖', '🌸', '💕', '💗'];
+            heart.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 4 + 4;
+            heart.style.animationDuration = duration + 's';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            heart.style.color = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.5})`;
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, duration * 1000);
+        }
+        heartInterval = setInterval(createHeart, 400);
+
+        // --- NEW SCROLLING LOGIC ---
+        function startAutoScroll() {
+            const letterScreen = document.getElementById('letter-screen');
+            // Agar pehle se koi scroll chal raha hai toh use clear kar do
+            if(scrollInterval) clearInterval(scrollInterval);
+
+            // Har 3 second (3000ms) mein thoda sa scroll karo
+            scrollInterval = setInterval(() => {
+                // Agar user khud scroll kar raha hai ya hold kiya hai toh ruk jao
+                if (isScrollingManual) return; 
+
+                const scrollAmount = 30; // 30 pixels ka slow scroll
+                const currentScroll = letterScreen.scrollTop;
+                const maxScroll = letterScreen.scrollHeight - letterScreen.clientHeight;
+
+                if (currentScroll < maxScroll) {
+                    // Smooth scroll down
+                    letterScreen.scrollBy({ top: scrollAmount, behavior: 'smooth' });
+                } else {
+                    // Agar bottom tak pahunch gaya toh wapas upar aao (optional loop)
+                    letterScreen.scrollTop = 0;
+                }
+            }, 3000); // 3 seconds delay
+        }
+
+        function stopAutoScroll() {
+            isScrollingManual = true; // Flag set kar do ki user ne touch kiya hai
+            if(scrollInterval) clearInterval(scrollInterval);
+        }
+
+        function resumeAutoScroll() {
+            // 2 second ka delay do taaki manual scroll pura ho jaaye
+            setTimeout(() => {
+                isScrollingManual = false;
+                startAutoScroll();
+            }, 2000); 
+        }
+
+        // Event listeners to handle user interaction (Touch/Mouse)
+        document.addEventListener('DOMContentLoaded', () => {
+            const letterScreen = document.getElementById('letter-screen');
+            
+            // Mouse/Touch Down (Scroll rokne ke liye)
+            letterScreen.addEventListener('mousedown', stopAutoScroll);
+            letterScreen.addEventListener('touchstart', stopAutoScroll);
+
+            // Mouse/Touch Up (Scroll dobara shuru karne ke liye)
+            letterScreen.addEventListener('mouseup', resumeAutoScroll);
+            letterScreen.addEventListener('touchend', resumeAutoScroll);
+            
+            // Manually scroll karne ke baad bhi scroll ruk jaana chahiye
+            letterScreen.addEventListener('scroll', () => {
+                 stopAutoScroll();
+                 resumeAutoScroll(); // Scroll khatam hone ke 2 sec baad shuru ho
+            });
+        });
+
+        // Password & Music Logic
+        function checkPassword() {
+            const input = document.getElementById('passwordInput');
+            const loginScreen = document.getElementById('login-screen');
+            const letterScreen = document.getElementById('letter-screen');
+            const errorMsg = document.getElementById('error-msg');
+            const music = document.getElementById('bgMusic');
+            
+            const password = input.value.trim().toLowerCase();
+
+            if (password === "gussa") {
+                // 1. Play Music
+                music.play().catch(error => {
+                    console.log("Autoplay prevented. User interaction required.");
+                });
+
+                // 2. Transition
+                input.blur(); 
+                loginScreen.classList.add('hidden-off-screen-left');
+                
+                setTimeout(() => {
+                    letterScreen.classList.remove('hidden-off-screen-right');
+                    // 3. Start Auto Scroll and Fast Hearts
+                    startAutoScroll(); 
+                    clearInterval(heartInterval);
+                    heartInterval = setInterval(createHeart, 100); 
+                }, 400);
+
+            } else {
+                // Failure
+                loginScreen.classList.add('shake');
+                errorMsg.style.display = 'block';
+                input.value = '';
+                input.focus();
+                setTimeout(() => { loginScreen.classList.remove('shake'); }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
